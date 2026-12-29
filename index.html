@@ -1,21 +1,38 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'"><title>Seal · Safe documents</title><link rel="stylesheet" href="style.css"></head>
-<body><header><strong>◈　Seal</strong><small>BNB SMART CHAIN　/　56</small><button id="lang">中文</button></header>
-<main><nav><button id="verify" data-z="核验">Verify</button><button id="prepare" data-z="制包">Prepare</button><button id="request" data-z="请求与复核">Request & review</button><button id="pair" data-z="双文件承诺">Commitment</button></nav>
-<section id="v"><h1 data-z="核验账户认可">Check account approval</h1><p data-z="从独立记录取得地址，选择收到的原包。无需钱包。核验摘要和地址会发送至下方节点。">Use an independently trusted address and the exact ZIP received. The node receives the address and digest. No wallet needed.</p></section>
-<section id="p" hidden><h1 data-z="制作保密认证包">Prepare a private package</h1><p data-z="只制作一次。所有审批人及核验人使用同一原包。每次生成的随机盐值不同。">Create once. Share the exact same ZIP privately. Each export uses a fresh random salt.</p>
-<label><span data-z="接收方或中性编号">Recipient or neutral ID</span><input id="recipient" maxlength="160"></label><label><span data-z="用途">Purpose</span><input id="purpose" maxlength="250"></label><label><span data-z="唯一决议编号">Unique decision ID</span><input id="reference" maxlength="120"></label>
-<label><span data-z="原件与附件（合计不超过 50 MiB）">Originals and attachments (50 MiB total)</span><input type="file" multiple id="docs"></label>
-<button class="go" id="make" data-z="生成并下载保密 ZIP">Download private ZIP</button></section>
-<section id="r" hidden><h1 data-z="复核并向 Safe 发起请求">Review and request in Safe</h1><p data-z="先私下审阅原包。在 Safe Apps 设置启用链上签署。仅在官方 Safe 内嵌应用中可提交。">Read the ZIP privately. Enable on-chain signing in Safe Apps settings. Submit only inside the official Safe wallet.</p></section>
-<section id="inputs"><label><span data-z="认证 Safe 地址">Certification Safe address</span><input id="safe" autocomplete="off" placeholder="0x…"></label>
-<label><span data-z="保密 ZIP 原包">Original private ZIP</span><input id="zip" type="file" accept=".zip"></label>
-<details><summary data-z="网络设置与隐私">Network & privacy</summary><label>RPC<input id="rpc" value="https://bsc-dataseed.bnbchain.org"></label><p data-z="可换用可信 HTTPS 节点。节点能看到地址及核验摘要，不会收到文件。">Use a trusted HTTPS node. It sees the address and verification digest, never the files.</p></details>
-<button class="go" id="check" data-z="核验链上认可">Verify on-chain</button><button class="go" id="review" data-z="计算并显示待签数据">Show expected signing data</button></section>
-<section id="c" hidden><h1 data-z="双文件承诺值">Two-file commitment</h1><p data-z="本机计算，与认证包分开。留空生成新盐值，复核时输入原盐值。请私下备份盐值。">Local only. Separate from certification. Leave blank for a fresh salt. Save it privately for replay.</p>
-<label>A<input type="file" id="a"></label><label>B<input type="file" id="b"></label><label><span data-z="保密盐值（64 位十六进制）">Private salt (64 hex)</span><input id="salt"></label><button class="go" id="calc" data-z="本机计算">Calculate locally</button></section>
-<div id="status" role="status"></div><pre id="evidence" hidden></pre>
-<section id="submit" hidden><label><input type="checkbox" id="agree"><span data-z="已核对原包及账户，已启用链上签署。仅确认下方流程所示的零金额认证交易。">I checked the package and account and enabled on-chain signing. I will confirm only the matching zero-value certification.</span></label>
-<button class="go" id="send" data-z="在 Safe 内发起请求">Request in Safe</button><p data-z="在 Safe 中核对目标、委托调用、摘要及完整调用数据，确认后达到门槛再执行。若显示链下签署，请取消。">Match target, delegatecall, digest and calldata in Safe. Confirm and execute after quorum. Cancel off-chain requests.</p></section>
-<button id="save" hidden data-z="下载核验记录">Save verification record</button>
-<footer data-z="0.3.0　/　审阅版 · 未独立审计。文件留在本机。账户认可不能单独证明权限或时间。">0.3.0　/　Review build · Unaudited. Files stay local. Account approval alone cannot prove authority or time.</footer></main>
-<script src="ethers.js"></script><script src="safe-kit.js"></script><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Sign-Verify · Public votes</title><link rel="stylesheet" href="vote.css"></head>
+<body><main>
+<nav><strong>◈　Sign-Verify</strong><span>SV1　/　0.4.0</span><button id="lang">中文</button></nav>
+<h1 data-l="Public votes|公开决议"></h1>
+<p data-l="Prepare a confidential proposal or compare its exact ZIP with a final vote. No wallet needed.|制作保密提案，或将原始 ZIP 与最终公决核对。无须钱包。"></p>
+<section>
+<h2 data-l="01　Private material|01　保密材料"></h2>
+<p data-l="Use a trusted local copy. ZIP is not encryption. Keep the original ZIP and salt private. Files stay in this tab.|使用可信本地副本。ZIP 不加密。原包和盐值须保密，文件仅在本页处理。"></p>
+<label data-l="Original decision ZIP · up to 64 MiB|原始决策 ZIP · 上限 64 MiB" for="file"></label><input type="file" id="file" accept=".zip">
+<div class="tabs"><button id="make" aria-pressed="true" data-l="Prepare|制作提案"></button><button id="check" aria-pressed="false" data-l="Verify|核验决议"></button></div>
+</section>
+<section id="prepare"><h2 data-l="02　Public disclosure|02　公开披露"></h2>
+<label for="reference" data-l="Neutral reference & purpose|中性编号及用途"></label><input id="reference" maxlength="160">
+<label for="summary" data-l="Redacted material facts · action, qualifications, interests, timing & effects|脱敏要点 · 事项、资历、利益关系、时间及影响"></label><textarea id="summary" rows="4"></textarea>
+<label for="channel" data-l="Confidential review channel, eligibility, conditions & opening time|保密查阅渠道、资格、条件及开放时间"></label><textarea id="channel" rows="2"></textarea>
+<label><input type="checkbox" id="access"><span data-l="I arranged full confidential review for interested eligible voters before voting through close. No credentials or private links appear above.|已安排有意审阅的合资格投票人从投票前至截止保密查阅完整材料。以上内容不含口令或私密链接。"></span></label>
+<button id="generate" data-l="Create public text and fresh private salt|生成公开文本和全新秘密盐值"></button>
+<div id="draft" hidden><h3 data-l="Private · back up separately before publishing|保密 · 发布前另行备份"></h3><code id="secret"></code><button id="save" data-l="Save private salt|保存秘密盐值"></button><h3 data-l="Public proposal block · review before posting|公开提案段落 · 发布前请审阅"></h3><pre id="public"></pre><button id="export" data-l="Save public text|保存公开文本"></button></div></section>
+<section id="verify" hidden><h2 data-l="02　Compare locally|02　本地比对"></h2>
+<label for="salt" data-l="Private salt · 64 hex digits|秘密盐值 · 64 位十六进制"></label><input id="salt" type="password" autocomplete="off">
+<label for="expected" data-l="Published commitment · offline comparison only|公开承诺值 · 仅离线比对时填写"></label><input id="expected" autocomplete="off">
+<button id="compare" data-l="Compare bytes offline|离线核对原件"></button>
+<h2 data-l="03　Read public evidence|03　读取公开证据"></h2>
+<p data-l="BSC 56 · Governance V2 interface. Confirm the contract and code independently. Two trusted HTTPS nodes see public queries and your IP. They never receive your ZIP or salt.|BSC 56 · Governance V2 接口。独立确认合约及代码。两个可信 HTTPS 节点可见公开查询和 IP，不接收 ZIP 或盐值。"></p>
+<label for="gov" data-l="Voting contract from independent records|独立记录中的投票合约"></label><input id="gov">
+<label for="tx" data-l="Proposal creation transaction hash|提案创建交易哈希"></label><input id="tx">
+<label for="pid" data-l="Proposal ID|提案编号"></label><input id="pid" inputmode="numeric">
+<label for="rpc">HTTPS RPC 1</label><input id="rpc" type="password" autocomplete="off">
+<label for="other">HTTPS RPC 2</label><input id="other" type="password" autocomplete="off">
+<button id="read" data-l="Read vote & compare package|查询公决并核对原包"></button>
+<p data-l="Check the exact text, later votes, eligibility, review access, consent and legal steps separately. A match alone does not authorise action.|另核准确正文、后续公决、资格、查阅情况、同意及法律手续。匹配本身不构成执行授权。"></p>
+<pre id="report" hidden></pre><button id="download" hidden data-l="Save evidence report|保存证据报告"></button><button id="print" hidden data-l="Print report / PDF|打印报告 / PDF"></button></section>
+<output id="status" role="status"></output>
+<footer><a href="legacy.html" data-l="Historical Safe proofs · v0.3|历史 Safe 证明 · v0.3"></a></footer>
+</main><script src="ethers.js"></script><script src="vote.js"></script></body></html>

@@ -3,7 +3,7 @@ from hashlib import sha256
 from base64 import b64encode
 import re
 root=Path(__file__).resolve().parent
-page=(root/'index.html').read_text()
+page=(root/'legacy.html').read_text()
 def csp(t):return "'sha256-"+b64encode(sha256(t.encode()).digest()).decode()+"'"
 scripts=[]
 for f in ['ethers.js','safe-kit.js','app.js']:

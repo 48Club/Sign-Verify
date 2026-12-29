@@ -1,6 +1,29 @@
-# Sign-Verify · Seal
+# Sign-Verify · Public votes · 0.4.0
 
-An implement of DAO decision sign and verify method
+[中文](中文参考.md) · [Maintainers](AGENTS.md) · [Historical Safe workflow](legacy.html)
+
+Prepare a redacted motion and check its confidential evidence without connecting a wallet. Use a trusted checkout. Verify SHA256SUMS against a trusted revision. Open index.html with its neighbouring vote.js, ethers.js and vote.css. For live queries use a trusted static server on loopback or HTTPS. Local files may be blocked by browser CORS rules. Never put evidence in the web directory. Only the public chain queries use the network. No voting, signing, access hosting or identity checks take place here.
+
+### Proposer and voter
+
+1. Fix the company reference, action, exact terms, timing and all operative schedules in one private ZIP (up to 64 MiB). Keep unrelated identity documents, reviews and later receipts separate. ZIP is not encryption. Inspect contents, metadata and permissions before sharing.
+2. Arrange restricted review of the complete decision materials for every interested eligible voter. Verify eligibility privately under the applicable rules. Obtain required data permissions, limit onward sharing, record access failures and resolve them. Announce access **before** submitting an immediately active vote and keep it open through close. Do not publish login links or credentials.
+3. In Prepare, enter the neutral reference, redacted material facts (including qualifications, conflicts and effects), access contact, terms and opening time. Save the private salt separately with the exact original ZIP. Editing clears the output. Regeneration creates a different commitment. Keep secure backups.
+4. Add the public block to the operative motion, replacing any placeholders. Include exactly one standalone ASCII line “Commitment: ” followed by 64 hex digits. Review every public field before posting. Never publish the salt or ZIP. For a material change, replace the package and seek a fresh vote.
+5. An eligible voter can use Compare offline during controlled review to compare the exact bytes and private salt with the independently obtained public commitment. Inspect the actual contents separately. A match cannot prove disclosure, consent or legal effect.
+
+### Recipient
+
+Use independent records for the authorised Governance V2 address on BSC 56, implementation at the relevant time, creation transaction and proposal ID. Choose two genuinely independent HTTPS RPC providers on different hosts supporting CORS, finalized blocks, historical receipts and calls. Each sees public queries and your IP. Check the full text against the intended entity, action and later resolutions. Lack of node support is inconclusive. An untrusted address, changed implementation or colluding sources can mislead. Do not rely on matching output alone.
+
+SV1 = SHA-256(salt32 || SHA-256(exact ZIP bytes)), concatenating 32 raw random bytes and 32 raw digest bytes. No normalisation. The reader matches a single ProposalCreated event to the successful creation receipt and canonical block, compares state(uint256) at a common finalized height, and expects enum values Active, Defeated, Succeeded, Invalid, Refunded in that order. The optional JSON and print/PDF reports omit RPC URLs, private filenames, salt and ZIP. They contain the public text, so handle them as untrusted data. Check disclosure and actual review access, conflicts, delivery, identity, consent and corporate procedures separately. Mock tested only. No audit or live deployment certification.
+
+---
+
+## Historical workflow only · 0.3.0
+
+The following legacy instructions apply only to legacy.html and the old standalone reader. A historical signature cannot prove a public vote. Open the legacy path explicitly for old packages.
+
 
 [中文使用说明](中文参考.md) · [Maintenance instructions for agents](AGENTS.md) · [Offline verifier and packager](Seal-0.3.0.html)
 
