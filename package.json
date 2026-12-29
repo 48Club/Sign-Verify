@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@safe-global/protocol-kit": "8.0.13",
+    "@safe-global/safe-apps-sdk": "9.1.0",
+    "@safe-global/safe-contracts": "1.4.1",
+    "buffer": "6.0.3",
+    "esbuild": "0.28.1",
+    "fflate": "0.8.4"
+  }
+}
