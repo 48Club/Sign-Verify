@@ -1,0 +1,5 @@
+/*
+  Content-Security-Policy: frame-ancestors https://app.safe.global
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
