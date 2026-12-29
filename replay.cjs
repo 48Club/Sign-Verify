@@ -1,0 +1,12 @@
+// Local reconstruction only. Reads no credentials and sends no requests.
+const E=require('./ethers.js'),fs=require('node:fs'),assert=require('node:assert/strict')
+const [address,file]=process.argv.slice(2)
+assert(file&&E.isAddress(address),'node replay.cjs SAFE_ADDRESS ORIGINAL.zip')
+const safe=E.getAddress(address),zip=fs.readFileSync(file)
+assert.equal(zip.readUInt32BE(),0x504b0304)
+const sha256=E.sha256(zip)
+const digest=E.TypedDataEncoder.hash({name:'Seal',version:'2',chainId:56,verifyingContract:safe},{Document:[{name:'sha256',type:'bytes32'}]},{sha256})
+const key=E.TypedDataEncoder.hash({chainId:56,verifyingContract:safe},{SafeMessage:[{name:'message',type:'bytes'}]},{message:digest})
+const abi=new E.Interface(['function isValidSignature(bytes32,bytes) view returns(bytes4)','function signedMessages(bytes32) view returns(uint256)','function signMessage(bytes)'])
+const call=(fn,params)=>({to:safe,data:abi.encodeFunctionData(fn,params)})
+console.log(JSON.stringify({network:56,safe,sha256,digest,key,signMessageData:abi.encodeFunctionData('signMessage',[digest]),readOnlyCalls:[call('signedMessages',[key]),call('isValidSignature',[digest,'0x'])],notice:'Local inputs only. Verify account, chain, implementation and block. Decode the two eth_call results as uint256 1 and bytes4 0x1626ba7e.'},null,2))
