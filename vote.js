@@ -56,10 +56,10 @@ async function commitment(s){
 }
 bind('generate',async()=>{
  const fields=['reference','summary','channel'].map(value);
- need(fields.every(v=>v&&!/commitment\s*:|[\u202a-\u202e\u2066-\u2069]/i.test(v))&&$('access').checked,'Complete disclosure, confirm access and omit extra commitment lines.','请补全披露信息，确认查阅安排，勿重复填写承诺值。');
+ need(fields[0]&&fields[1]&&fields.every(v=>!/commitment\s*:|[\u202a-\u202e\u2066-\u2069]/i.test(v)),'Complete disclosure, omit extra commitment lines.','请补全披露信息，勿重复填写承诺值。');
  const s=hex(crypto.getRandomValues(new Uint8Array(32))), c=await commitment(s);
  $('secret').textContent=s;
- $('public').textContent=[t('Reference: ','编号：')+fields[0],t('Summary: ','脱敏要点：')+fields[1],t('Confidential review: ','保密查阅：')+fields[2],t('Full decision materials available to eligible voters before and throughout voting.','投票前至截止，合资格投票人可保密查阅完整决策材料。'),'SV1 / SHA-256','Commitment: '+c].join('\n');
+ $('public').textContent=[t('Reference: ','编号：')+fields[0],t('Summary: ','脱敏要点：')+fields[1],...(fields[2]?[t('Confidential review: ','保密查阅：')+fields[2]]:[]),'SV1 / SHA-256','Commitment: '+c].join('\n');
  $('draft').hidden=false;
  return t('Draft only. Save both outputs separately before editing.','仅为草稿。修改前请分别保存两项输出。');
 });
@@ -117,7 +117,7 @@ bind('read',async()=>{
  let match=null;
  if(expected&&selected)match=expected[1].toLowerCase()===await commitment(value('salt'));
  const result=a.state!=='Succeeded'?t('Vote not passed','未确认通过'):!expected?t('Missing or ambiguous commitment','承诺值缺失或不唯一'):match===null?t('Vote passed. Package not checked','公决通过，未核对原包'):match?t('Vote passed and ZIP matches. Manual checks pending','公决通过且原包匹配，仍须人工核查'):t('Package mismatch. Stop','原包不匹配，停止办理');
- $('report').textContent=JSON.stringify({tool:'Sign-Verify 0.4.0',time:new Date().toISOString(),result,match,legalApproval:false,sourceCount:2,manualChecks:'Authority, later votes, disclosure, access, identity, consent, filings',...a},null,2);
+ $('report').textContent=JSON.stringify({tool:'Sign-Verify 0.4.0',time:new Date().toISOString(),result,match,legalApproval:false,sourceCount:2,manualChecks:'Authority, later votes, disclosure, identity, consent, filings',...a},null,2);
  $('report').hidden=$('print').hidden=$('download').hidden=false;return result;
 });
 })();

@@ -15,8 +15,7 @@
 <section id="prepare"><h2 data-l="02　Public disclosure|02　公开披露"></h2>
 <label for="reference" data-l="Neutral reference & purpose|中性编号及用途"></label><input id="reference" maxlength="160">
 <label for="summary" data-l="Redacted material facts · action, qualifications, interests, timing & effects|脱敏要点 · 事项、资历、利益关系、时间及影响"></label><textarea id="summary" rows="4"></textarea>
-<label for="channel" data-l="Confidential review channel, eligibility, conditions & opening time|保密查阅渠道、资格、条件及开放时间"></label><textarea id="channel" rows="2"></textarea>
-<label><input type="checkbox" id="access"><span data-l="I arranged full confidential review for interested eligible voters before voting through close. No credentials or private links appear above.|已安排有意审阅的合资格投票人从投票前至截止保密查阅完整材料。以上内容不含口令或私密链接。"></span></label>
+<label for="channel" data-l="Optional confidential review channel, eligibility, conditions & opening time|可选：保密查阅渠道、资格、条件及开放时间"></label><textarea id="channel" rows="2"></textarea>
 <button id="generate" data-l="Create public text and fresh private salt|生成公开文本和全新秘密盐值"></button>
 <div id="draft" hidden><h3 data-l="Private · back up separately before publishing|保密 · 发布前另行备份"></h3><code id="secret"></code><button id="save" data-l="Save private salt|保存秘密盐值"></button><h3 data-l="Public proposal block · review before posting|公开提案段落 · 发布前请审阅"></h3><pre id="public"></pre><button id="export" data-l="Save public text|保存公开文本"></button></div></section>
 <section id="verify" hidden><h2 data-l="02　Compare locally|02　本地比对"></h2>
@@ -31,7 +30,7 @@
 <label for="rpc">HTTPS RPC 1</label><input id="rpc" type="password" autocomplete="off">
 <label for="other">HTTPS RPC 2</label><input id="other" type="password" autocomplete="off">
 <button id="read" data-l="Read vote & compare package|查询公决并核对原包"></button>
-<p data-l="Check the exact text, later votes, eligibility, review access, consent and legal steps separately. A match alone does not authorise action.|另核准确正文、后续公决、资格、查阅情况、同意及法律手续。匹配本身不构成执行授权。"></p>
+<p data-l="Check the exact text, later votes, eligibility, consent and legal steps separately. A match alone does not authorise action.|另核准确正文、后续公决、资格、同意及法律手续。匹配本身不构成执行授权。"></p>
 <pre id="report" hidden></pre><button id="download" hidden data-l="Save evidence report|保存证据报告"></button><button id="print" hidden data-l="Print report / PDF|打印报告 / PDF"></button></section>
 <output id="status" role="status"></output>
 <footer><a href="legacy.html" data-l="Historical Safe proofs · v0.3|历史 Safe 证明 · v0.3"></a></footer>
