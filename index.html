@@ -3,11 +3,11 @@
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Sign-Verify · Public votes</title><link rel="stylesheet" href="vote.css"></head>
 <body><main>
-<nav><strong>◈　Sign-Verify</strong><span>SV1　/　0.4.0</span><button id="lang">中文</button></nav>
+<nav><strong>◈　Sign-Verify</strong><span>SV1　/　0.4.1</span><button id="lang">中文</button></nav>
 <h1 data-l="Public votes|公开决议"></h1>
-<p data-l="Prepare a confidential proposal or compare its exact ZIP with a final vote. No wallet needed.|制作保密提案，或将原始 ZIP 与最终公决核对。无须钱包。"></p>
+<p data-l="Check a public vote or prepare and verify a confidential package. No wallet needed.|查询公开决议，或制作、核对保密提案。无须钱包。"></p>
 <section>
-<h2 data-l="01　Private material|01　保密材料"></h2>
+<h2 data-l="01　Private material · skip for public-only votes|01　保密材料 · 纯公开公决可跳过"></h2>
 <p data-l="Use a trusted local copy. ZIP is not encryption. Keep the original ZIP and salt private. Files stay in this tab.|使用可信本地副本。ZIP 不加密。原包和盐值须保密，文件仅在本页处理。"></p>
 <label data-l="Original decision ZIP · up to 64 MiB|原始决策 ZIP · 上限 64 MiB" for="file"></label><input type="file" id="file" accept=".zip">
 <div class="tabs"><button id="make" aria-pressed="true" data-l="Prepare|制作提案"></button><button id="check" aria-pressed="false" data-l="Verify|核验决议"></button></div>
@@ -29,7 +29,8 @@
 <label for="pid" data-l="Proposal ID|提案编号"></label><input id="pid" inputmode="numeric">
 <label for="rpc">HTTPS RPC 1</label><input id="rpc" type="password" autocomplete="off">
 <label for="other">HTTPS RPC 2</label><input id="other" type="password" autocomplete="off">
-<button id="read" data-l="Read vote & compare package|查询公决并核对原包"></button>
+<label><input type="checkbox" id="publicOnly"><span data-l="Public vote with no attachment · I checked the original proposal. Leave ZIP and salt empty.|纯公开、无附件 · 我已核对提案原文。请留空 ZIP 和盐值。"></span></label>
+<button id="read" data-l="Check vote and applicable evidence|核验公决及适用证据"></button>
 <p data-l="Check the exact text, later votes, eligibility, consent and legal steps separately. A match alone does not authorise action.|另核准确正文、后续公决、资格、同意及法律手续。匹配本身不构成执行授权。"></p>
 <pre id="report" hidden></pre><button id="download" hidden data-l="Save evidence report|保存证据报告"></button><button id="print" hidden data-l="Print report / PDF|打印报告 / PDF"></button></section>
 <output id="status" role="status"></output>

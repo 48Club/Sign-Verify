@@ -43,7 +43,7 @@ $('save').onclick=()=>save('secret','SV1-private-salt.txt');
 $('export').onclick=()=>save('public','SV1-public.txt');
 $('download').onclick=()=>save('report','SV1-evidence.json');
 const hex=b=>ethers.hexlify(b).slice(2), hash=async b=>new Uint8Array(await crypto.subtle.digest('SHA-256',b));
-const valid=s=>/^[a-f0-9]{64}$/i.test(s);
+const valid=s=>/^[a-f0-9]{64}$/.test(s);
 async function commitment(s){
  const f=$('file').files[0];
  need(f&&f.size<=67108864&&f.size>=22,'Choose the original ZIP (up to 64 MiB).','请选择原始 ZIP（不超过64 MiB）。');
@@ -65,7 +65,7 @@ bind('generate',async()=>{
 });
 bind('compare',async()=>{
  const c=await commitment(value('salt')), e=value('expected');
- need(valid(e),'Enter 64 published hex digits.','请填写公开的64位十六进制值。');
+ need(valid(e),'Enter 64 lowercase published hex digits.','请填写公开的64位小写十六进制值。');
  return c===e.toLowerCase()?t('Bytes match only. Vote not checked.','仅原件匹配，未核验公决。'):t('Mismatch. Stop.','不匹配，停止办理。');
 });
 const abi=new ethers.Interface(['event ProposalCreated(uint256 indexed proposalId,address indexed proposer,uint64 voteStart,uint64 voteEnd,string title,string description)','function state(uint256) view returns(uint8)']);
@@ -112,12 +112,16 @@ bind('read',async()=>{
  const [a,b]=await Promise.all(nodes.map(n=>inspect(n.call,gov,tx,id,height)));
  need(JSON.stringify(a)===JSON.stringify(b),'Sources disagree. Stop.','节点证据不一致，停止办理。');
  const lines=a.description.split(/\r?\n/).filter(v=>/commitment\s*:/i.test(v));
- const expected=lines.length===1&&/^Commitment: ([a-f0-9]{64})$/i.exec(lines[0]);
+ const expected=lines.length===1&&/^Commitment: ([a-f0-9]{64})$/.exec(lines[0]);
  const selected=$('file').files.length||value('salt');
+ const publicOnly=$('publicOnly').checked;
+ need(!publicOnly || (!lines.length && !selected && !value('expected') && !/commitment\s*[:：]/i.test(a.description+' '+a.title)),
+ 'Check the proposal type. Clear all private inputs and the offline digest or use package verification.',
+ '请核对提案类型。清空原包、盐值和离线承诺值，或改用附件核验。');
  let match=null;
  if(expected&&selected)match=expected[1].toLowerCase()===await commitment(value('salt'));
- const result=a.state!=='Succeeded'?t('Vote not passed','未确认通过'):!expected?t('Missing or ambiguous commitment','承诺值缺失或不唯一'):match===null?t('Vote passed. Package not checked','公决通过，未核对原包'):match?t('Vote passed and ZIP matches. Manual checks pending','公决通过且原包匹配，仍须人工核查'):t('Package mismatch. Stop','原包不匹配，停止办理');
- $('report').textContent=JSON.stringify({tool:'Sign-Verify 0.4.0',time:new Date().toISOString(),result,match,legalApproval:false,sourceCount:2,manualChecks:'Authority, later votes, disclosure, identity, consent, filings',...a},null,2);
+ const result=a.state!=='Succeeded'?t('Vote not passed','未确认通过'):publicOnly?t('Vote passed. No attachment declared by reviewer. Check scope manually.','公决通过。核验人声明无附件，适用范围须人工确认。'):!expected?t('Missing or ambiguous commitment, or invalid SV1 format','承诺值缺失、重复或不符合 SV1 格式'):match===null?t('Vote passed. Package not checked','公决通过，未核对原包'):match?t('Vote passed and ZIP matches. Manual checks pending','公决通过且原包匹配，仍须人工核查'):t('Package mismatch. Stop','原包不匹配，停止办理');
+ $('report').textContent=JSON.stringify({tool:'Sign-Verify 0.4.1',time:new Date().toISOString(),result,reviewerDeclaredNoAttachment:publicOnly,match,legalApproval:false,sourceCount:2,manualChecks:'Authority, later votes, disclosure, identity, consent, filings',...a},null,2);
  $('report').hidden=$('print').hidden=$('download').hidden=false;return result;
 });
 })();

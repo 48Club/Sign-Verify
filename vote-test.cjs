@@ -25,13 +25,19 @@ const hash=x=>createHash('sha256').update(x).digest();
  await p.route(/^https:\/\/(one|two)\.test\//,async r=>{
  const request=r.request(),{method,id,params}=request.postDataJSON(), second=request.url().includes('two.test');
  assert(!request.postData().includes(salt)&&!request.postData().includes(digest));
- const log=iface.encodeEventLog(iface.getEvent('ProposalCreated'),[3,gov,10,20,'test',description+(mode==='duplicate'?'\nCommitment: '+digest:'')]);
+ const log=iface.encodeEventLog(iface.getEvent('ProposalCreated'),[3,gov,10,20,'test',mode==='public'?'Ordinary motion':mode==='case'?description.replace('Commitment:', 'commitment:'):mode==='upper'?description.slice(0,-64)+'A'.repeat(64):description+(mode==='duplicate'?'\nCommitment: '+digest:'')]);
  const result={eth_chainId:mode==='chain'?'0x1':'0x38',eth_getBlockByNumber:{timestamp:'0x30',number:params[0]==='finalized'?'0x41':params[0],hash:blockHash},eth_getTransactionReceipt:{status:'0x1',blockNumber:'0x3',transactionHash:tx,blockHash,logs:[{...log,address:gov,transactionHash:tx,logIndex:'0x0',blockHash}]},eth_call:E.toBeHex(mode==='defeat'||(mode==='split'&&second)?1:2,32)}[method];
  await r.fulfill({json:{jsonrpc:'2.0',id,result},headers:{'access-control-allow-origin':'*'}});
  });
  for(const [id,v] of Object.entries({gov,tx,pid:'3',rpc:'https://one.test/key',other:'https://two.test/key'}))await fill(id,v);
- for(const [m,re] of [['ok',/ZIP matches/],['split',/disagree/],['duplicate',/ambiguous/],['defeat',/not passed/],['chain',/Inconclusive/]]){
+ for(const [m,re] of [['ok',/ZIP matches/],['case',/invalid SV1/],['upper',/invalid SV1/],['public',/Missing/],['split',/disagree/],['duplicate',/ambiguous/],['defeat',/not passed/],['chain',/Inconclusive/]]){
  mode=m;const s=await run('read');console.log(m,s);assert.match(s,re);assert(!(await get('report')).includes(salt)&&!(await get('report')).includes('/key'))}
+ await click('publicOnly');mode='public';assert.match(await run('read'),/Check the proposal type/);
+ await p.setInputFiles('#file',[]);await fill('salt','');await fill('expected','');
+ assert.match(await run('read'),/No attachment declared/);
+ const report=JSON.parse(await get('report'));assert(report.reviewerDeclaredNoAttachment && report.match===null && !report.legalApproval);
+ mode='ok';assert.match(await run('read'),/Check the proposal type/);
+ await click('publicOnly');await fill('salt',salt);await fill('expected',digest);
  mode='ok';await file(Buffer.concat([zip,Buffer.from('x')]));assert.match(await run('read'),/mismatch/);
  await click('lang');await p.setViewportSize({width:375,height:780});
  assert.match(await run('compare'),/不匹配/);assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));

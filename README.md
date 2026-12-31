@@ -1,4 +1,4 @@
-# Sign-Verify · Public votes · 0.4.0
+# Sign-Verify · Public votes · 0.4.1
 
 [中文](中文参考.md) · [Maintainers](AGENTS.md) · [Historical Safe workflow](legacy.html)
 
@@ -9,10 +9,12 @@ Prepare a redacted motion and check its confidential evidence without connecting
 1. Fix the company reference, action, exact terms, timing and all operative schedules in one private ZIP (up to 64 MiB). Keep unrelated identity documents, reviews and later receipts separate. ZIP is not encryption. Inspect contents, metadata and permissions before sharing.
 2. Voter review is optional unless applicable rules require it. If offered, provide secure instructions and protect private data. See [the proposer guide](docs/publish-confidential-proposal.zh.md).
 3. In Prepare, enter the neutral reference, redacted material facts (including qualifications, conflicts and effects), and, only if offered, review details. Save the private salt separately with the exact original ZIP. Editing clears the output. Regeneration creates a different commitment. Keep secure backups.
-4. Add the public block to the operative motion, replacing any placeholders. Include exactly one standalone ASCII line “Commitment: ” followed by 64 hex digits. Review every public field before posting. Never publish the salt or ZIP. For a material change, replace the package and seek a fresh vote.
+4. Add the public block to the operative motion, replacing any placeholders. Include exactly one standalone ASCII line “Commitment: ” followed by 64 lowercase hex digits. Review every public field before posting. Never publish the salt or ZIP. For a material change, replace the package and seek a fresh vote.
 5. An eligible voter can use Compare offline during controlled review to compare the exact bytes and private salt with the independently obtained public commitment. Inspect the actual contents separately. A match cannot prove disclosure, consent or legal effect.
 
 ### Recipient
+
+For a public motion with no confidential schedule, read the original first, leave ZIP, salt and offline digest blank and select the no-attachment option. The report records your declaration. This mode checks vote evidence only and rejects a detected commitment. For SV1, use the exact case-sensitive label and lowercase hex. For a nonstandard historical record, preserve the original and use its contemporaneous reader for review.
 
 Use independent records for the authorised Governance V2 address on BSC 56, implementation at the relevant time, creation transaction and proposal ID. Choose two genuinely independent HTTPS RPC providers on different hosts supporting CORS, finalized blocks, historical receipts and calls. Each sees public queries and your IP. Check the full text against the intended entity, action and later resolutions. Lack of node support is inconclusive. An untrusted address, changed implementation or colluding sources can mislead. Do not rely on matching output alone.
 
